@@ -1,0 +1,8 @@
+{
+  "id": "linkledger",
+  "name": "LinkLedger",
+  "version": "1.0.0",
+  "description": "Local-first link ledger: finds broken or unlinked references and proposes one-click fixes.",
+  "author": "LinkLedger",
+  "isDesktopOnly": true
+}
