@@ -1,0 +1,2 @@
+- 2026-12-03 12:01 Step 1 done: Initialized linkledger npm project with TypeScript, Vitest, tsx, @types/node; set ESM package.json with test/dev/build scripts and tsconfig; smoke test passes via npm test.
+- 2026-12-03 08:02 Step 2 done: src/core/types.ts + parser.ts (wikilinks, markdown links, path-like code spans); parser test passes via npx vitest run.

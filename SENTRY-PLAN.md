@@ -27,7 +27,7 @@ Obsidian plugin later: keep src/core pure TypeScript with no DOM/Obsidian import
 
 ## Steps
 - [x] 1. Set up the project: npm init -y, install typescript/vitest/tsx, add npm test; run npm test
-- [ ] 2. Create src/core/types.ts and src/core/parser.ts for link extraction; add a parser test; run npx vitest run
+- [x] 2. Create src/core/types.ts and src/core/parser.ts for link extraction; add a parser test; run npx vitest run
 - [ ] 3. Add src/core/scan.ts to walk a fixture folder and index files; add a scan test; run npx vitest run
 - [ ] 4. Add src/core/diagnose.ts to classify broken/unlinked/ambiguous references; add a diagnosis test; run npx vitest run
 - [ ] 5. Add src/core/fixes.ts to propose one-click fixes with confidence and reason; add a fixes test; run npx vitest run
