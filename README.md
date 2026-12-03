@@ -71,7 +71,7 @@ The core in `src/core/` is pure TypeScript with no DOM or Obsidian imports.
 `src/core/index.ts` exports the public API (`scanVault`, `diagnose`,
 `proposeFixes`, `applyFixes`, `buildReport`).
 
-1. Build the plugin skeleton: `npm run build:plugin` (outputs to `plugin/dist/`).
+1. Build the plugin skeleton: `npm run build:plugin` (bundles to `plugin/dist/main.js`).
 2. In the Obsidian plugin, import the bundled core and call
    `createLinkLedgerPlugin()` from `plugin/main.ts`, which exposes `run`,
    `fixes`, and `apply` over the core.

@@ -20,6 +20,20 @@ describe('proposeFixes', () => {
     }
   });
 
+  it('derives create-stub paths relative to the broken reference folder', async () => {
+    const scan = await scanVault(FIXTURE);
+    const fixes = proposeFixes(scan, diagnose(scan));
+    const stubs = fixes.filter(f => f.kind === 'create-stub');
+    expect(stubs.length).toBeGreaterThan(0);
+    for (const f of stubs) {
+      const link = scan.files.flatMap(f2 => f2.links).find(l => l.id === f.linkId)!;
+      const dir = path.posix.dirname(link.sourcePath);
+      const base = path.basename(link.target, path.extname(link.target));
+      const expected = dir === '.' ? `${base}.md` : `${dir}/${base}.md`;
+      expect(f.patch?.path).toBe(expected);
+    }
+  });
+
   it('proposes fixes for unlinked files', async () => {
     const scan = await scanVault(FIXTURE);
     const fixes = proposeFixes(scan, diagnose(scan));

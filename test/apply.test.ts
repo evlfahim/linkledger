@@ -25,14 +25,14 @@ describe('applyFixes', () => {
     expect(result.diff).toContain('missing.md');
     const a = await readFile(path.join(dir, 'notes', 'a.md'), 'utf8');
     expect(a).toContain('[[missing]]');
-    await expect(readFile(path.join(dir, 'missing.md'), 'utf8')).rejects.toThrow();
+    await expect(readFile(path.join(dir, 'notes', 'missing.md'), 'utf8')).rejects.toThrow();
   });
 
   it('applies create-stub fixes by writing the file', async () => {
     const scan = await scanVault(dir);
     const fixes = proposeFixes(scan, diagnose(scan));
     const result = await applyFixes(scan, fixes, { dryRun: false });
-    const stub = path.join(dir, 'missing.md');
+    const stub = path.join(dir, 'notes', 'missing.md');
     const content = await readFile(stub, 'utf8');
     expect(content).toContain('# missing');
     expect(result.applied.some((a) => a.status === 'applied')).toBe(true);

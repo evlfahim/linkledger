@@ -31,8 +31,9 @@ export function proposeFixes(scan: ScanResult, diagnosis: Diagnosis): Fix[] {
   for (const d of diagnosis.links) {
     const { link, status, matches } = d;
     if (status === 'broken') {
-      const base = link.target.split('/').pop()!.replace(/\.[^.]+$/, '');
-      const stubPath = `${link.target.replace(/\.[^.]+$/, '')}.md`;
+      const base = path.basename(link.target, path.extname(link.target));
+      const dir = path.posix.dirname(link.sourcePath);
+      const stubPath = dir === '.' ? `${base}.md` : `${dir}/${base}.md`;
       fixes.push({
         id: `fix-${link.id}`,
         kind: 'create-stub',
