@@ -3,6 +3,7 @@ import { scanVault } from './core/scan.js';
 import { diagnose } from './core/diagnose.js';
 import { proposeFixes } from './core/fixes.js';
 import { applyFixes } from './core/apply.js';
+import { buildReport } from './core/report.js';
 
 const USAGE = `LinkLedger — local-first link ledger
 
@@ -11,6 +12,7 @@ Usage:
   linkledger report <vault>  Print a full diagnosis report
   linkledger fix <vault>     Propose one-click fixes
   linkledger apply <vault>   Apply fixes (dry-run by default; --apply to write)
+  linkledger report <vault> --json   Emit machine-readable JSON report
 `;
 
 function fail(msg: string): never {
@@ -22,8 +24,9 @@ async function main() {
   const [cmd, vault, ...rest] = process.argv.slice(2);
   if (!cmd || !vault) fail('expected <command> <vault> [--apply]');
   const applyFlag = rest.includes('--apply');
-  const extra = rest.filter((r) => r !== '--apply');
-  if (extra.length > 0) fail('expected <command> <vault> [--apply]');
+  const jsonFlag = rest.includes('--json');
+  const extra = rest.filter((r) => r !== '--apply' && r !== '--json');
+  if (extra.length > 0) fail('expected <command> <vault> [--apply|--json]');
   if (!['scan', 'report', 'fix', 'apply'].includes(cmd)) fail(`unknown command "${cmd}"`);
 
   const scan = await scanVault(vault);
@@ -34,6 +37,12 @@ async function main() {
     console.log(`Links found: ${diagnosis.summary.totalLinks}`);
     console.log(`  healthy: ${diagnosis.summary.healthy}  broken: ${diagnosis.summary.broken}  ambiguous: ${diagnosis.summary.ambiguous}  stale: ${diagnosis.summary.stale}`);
     console.log(`Unlinked files: ${diagnosis.summary.unlinkedFiles}`);
+    return;
+  }
+
+  if (cmd === 'report' && jsonFlag) {
+    const fixes = proposeFixes(scan, diagnosis);
+    console.log(JSON.stringify(buildReport(scan, diagnosis, fixes), null, 2));
     return;
   }
 

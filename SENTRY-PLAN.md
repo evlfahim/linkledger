@@ -33,7 +33,7 @@ Obsidian plugin later: keep src/core pure TypeScript with no DOM/Obsidian import
 - [x] 5. Add src/core/fixes.ts to propose one-click fixes with confidence and reason; add a fixes test; run npx vitest run
 - [x] 6. Add src/cli.ts with scan/report/fix commands; run npx tsx src/cli.ts scan fixtures/vault
 - [x] 7. Add dry-run apply with diff output; add an apply test; run npx vitest run
-- [ ] 8. Add JSON report output; run npx tsx src/cli.ts report fixtures/vault --json
+- [x] 8. Add JSON report output; run npx tsx src/cli.ts report fixtures/vault --json
 - [ ] 9. Add a local web UI served by a tiny Node server; run npm run dev and open the local URL
 - [ ] 10. Add Obsidian plugin skeleton under plugin/ that imports only src/core; run npm run build:plugin
 - [ ] 11. Write README.md with install, run, test, CLI/web usage, and how to turn the core into an Obsidian plugin; run npm test
