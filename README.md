@@ -1,11 +1,32 @@
 # LinkLedger
 
-A local-first link ledger for notes, tasks, and code. It scans a folder of files,
-parses wikilinks, markdown links, and code references, classifies every link as
-healthy / broken / unlinked / ambiguous / stale, and proposes one-click fixes —
-ending in actions instead of a static graph.
+A local-first link ledger for notes, tasks, and code — it scans a folder, finds broken or unlinked references, and ends in one-click fixes instead of a static graph.
+
+![Desktop UI](docs/screenshots/desktop.png)
+![Mobile UI](docs/screenshots/mobile.png)
 
 No accounts, no network, files stay on disk.
+
+## Why LinkLedger?
+
+| Alternative | What it does | What it misses |
+| --- | --- | --- |
+| Graph views (Obsidian graph, etc.) | Show connections | Never act on them |
+| Link checkers | Report errors | Don't propose repairs |
+| Note apps | Treat links as decoration | Don't maintain the ledger |
+| Cloud link tools | Need accounts/network | Don't keep files local |
+
+LinkLedger combines the three: it scans, classifies, and **proposes fixes you can apply in one click** — with dry-run and diff output.
+
+## Features
+
+- Scan a folder of notes/tasks/code and parse wikilinks, markdown links, and code references
+- Classify links as healthy, broken, unlinked, ambiguous, or stale
+- Propose concrete fixes: create stub, rename target, insert missing link, remove dead reference
+- One-click apply with dry-run and backup/diff output
+- JSON report plus terminal summary for automation
+- Local-first: no accounts, no network, files stay on disk
+- Core logic separated from UI so it can be wrapped as an Obsidian plugin
 
 ## Install
 
@@ -15,13 +36,7 @@ npm install
 
 Requires Node.js 20+.
 
-## Test
-
-```sh
-npm test
-```
-
-## CLI usage
+## Run
 
 ```sh
 # Scan a vault and print a summary
@@ -54,10 +69,16 @@ Set `VAULT` to point at a different folder and `PORT` to change the port.
 The UI shows summary cards, non-healthy links, unlinked files, and proposed
 fixes; `/api/report` serves the same data as JSON.
 
+## Tests
+
+```sh
+npm test
+```
+
 ## How it works
 
 - `src/core/parser.ts` — extracts wikilinks, markdown links, and code references
-- `src/core/scan.ts` — walks a vault and indexes files
+- `src/core/scan.ts` — walks a vault and indexes files (skips hidden/backup dirs)
 - `src/core/diagnose.ts` — classifies links (healthy / broken / ambiguous / stale) and finds unlinked files
 - `src/core/fixes.ts` — proposes one-click fixes (create-stub, disambiguate, review-stale, insert-link) with confidence and reason
 - `src/core/apply.ts` — applies fixes with dry-run and diff output
