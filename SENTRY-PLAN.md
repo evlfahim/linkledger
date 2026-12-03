@@ -26,7 +26,7 @@ TypeScript/Node core library with Vitest, a small CLI, and a plain local web UI;
 Obsidian plugin later: keep src/core pure TypeScript with no DOM/Obsidian imports, expose scan/propose/apply as functions, then wrap with an Obsidian plugin that calls the bundled core and renders a ribbon/sidebar panel
 
 ## Steps
-- [ ] 1. Set up the project: npm init -y, install typescript/vitest/tsx, add npm test; run npm test
+- [x] 1. Set up the project: npm init -y, install typescript/vitest/tsx, add npm test; run npm test
 - [ ] 2. Create src/core/types.ts and src/core/parser.ts for link extraction; add a parser test; run npx vitest run
 - [ ] 3. Add src/core/scan.ts to walk a fixture folder and index files; add a scan test; run npx vitest run
 - [ ] 4. Add src/core/diagnose.ts to classify broken/unlinked/ambiguous references; add a diagnosis test; run npx vitest run

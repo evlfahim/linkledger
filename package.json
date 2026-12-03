@@ -1,0 +1,22 @@
+{
+  "name": "linkledger",
+  "version": "1.0.0",
+  "description": "Local-first link ledger for notes/tasks/code",
+  "main": "src/core/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "tsx src/server.ts",
+    "build": "tsc",
+    "build:plugin": "tsc -p plugin/tsconfig.json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
