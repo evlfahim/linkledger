@@ -87,7 +87,15 @@ async function main() {
   }
 }
 
+function friendlyError(err: unknown): string {
+  const e = err as NodeJS.ErrnoException;
+  if (e && e.code === 'ENOENT') return `path not found: ${e.path ?? '(unknown)'}`;
+  if (e && e.code === 'ENOTDIR') return `not a directory: ${e.path ?? '(unknown)'}`;
+  if (e && e.code === 'EACCES') return `permission denied: ${e.path ?? '(unknown)'}`;
+  return err instanceof Error ? err.message : String(err);
+}
+
 main().catch((err) => {
-  console.error(err instanceof Error ? err.message : String(err));
+  console.error(`Error: ${friendlyError(err)}`);
   process.exit(1);
 });

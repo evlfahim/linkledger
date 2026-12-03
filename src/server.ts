@@ -136,8 +136,18 @@ export function createServer(vault = DEFAULT_VAULT): http.Server {
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${path.resolve(process.argv[1])}`).href;
 if (isMain) {
   const server = createServer();
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Error: port ${PORT} is already in use. Set PORT to a free port (e.g. PORT=0).`);
+    } else {
+      console.error(`Error: ${err.message}`);
+    }
+    process.exit(1);
+  });
   server.listen(PORT, () => {
-    console.log(`LinkLedger web UI on http://localhost:${PORT}`);
+    const addr = server.address();
+    const bound = addr && typeof addr === 'object' ? addr.port : PORT;
+    console.log(`LinkLedger web UI on http://localhost:${bound}`);
     console.log(`Vault: ${path.resolve(DEFAULT_VAULT)}`);
   });
 }
