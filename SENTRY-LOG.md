@@ -1,3 +1,4 @@
 - 2026-12-03 12:01 Step 1 done: Initialized linkledger npm project with TypeScript, Vitest, tsx, @types/node; set ESM package.json with test/dev/build scripts and tsconfig; smoke test passes via npm test.
 - 2026-12-03 08:02 Step 2 done: src/core/types.ts + parser.ts (wikilinks, markdown links, path-like code spans); parser test passes via npx vitest run.
 - 2026-12-03 12:02 Step 2 done: Created src/core/types.ts (LinkRef, ParsedFile, LinkKind) and src/core/parser.ts (wikilink, markdown, and path-like code-span extraction with line/col). Added test/parser.test.ts (4 tests); npx vitest run passes (5/5).
+- 2026-12-03 12:03 Step 3 done: Added src/core/scan.ts (walks vault, parses files, builds basename/path indexes, normalizeTarget helper), created fixtures/vault sample vault (4 files), added test/scan.test.ts (3 tests). npx vitest run passes 8/8.
