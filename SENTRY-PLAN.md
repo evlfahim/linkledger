@@ -37,3 +37,7 @@ Obsidian plugin later: keep src/core pure TypeScript with no DOM/Obsidian import
 - [x] 9. Add a local web UI served by a tiny Node server; run npm run dev and open the local URL
 - [x] 10. Add Obsidian plugin skeleton under plugin/ that imports only src/core; run npm run build:plugin
 - [x] 11. Write README.md with install, run, test, CLI/web usage, and how to turn the core into an Obsidian plugin; run npm test
+- [ ] 12. Add friendly error handling to CLI and server (catch ENOENT/EADDRINUSE, print clean message, exit 1) and report the actual bound port when PORT=0
+- [ ] 13. Validate/sanitize the vault query param in /api/report and return a clean error page for missing vaults
+- [ ] 14. Exclude backup/hidden directories (e.g. .vaultproof-backup) from scanning
+- [ ] 15. Flatten plugin build output to plugin/dist/main.js and derive create-stub paths relative to the broken reference's folder
