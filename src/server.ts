@@ -111,6 +111,31 @@ function send(res: http.ServerResponse, status: number, body: string, type: stri
   res.end(body);
 }
 
+function escapeHtml(s: string): string {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+
+function errorPage(title: string, message: string, status: number): string {
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} — LinkLedger</title>
+<style>body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;background:#0f1115;color:#e6e8ee;display:flex;align-items:center;justify-content:center;min-height:100vh}.box{max-width:520px;padding:32px;background:#171a21;border:1px solid #232733;border-radius:12px}h1{font-size:18px;margin:0 0 12px}p{color:#8b93a7;line-height:1.5}code{background:#1d212b;padding:1px 5px;border-radius:4px}a{color:#60a5fa}</style>
+</head>
+<body><div class="box"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><p><a href="/">Back to LinkLedger</a></p></div></body>
+</html>`;
+}
+
+/** Validate and normalize a vault path from the query string. Returns null if invalid. */
+function sanitizeVaultParam(raw: string | null, fallback: string): { path?: string; error?: string } {
+  const v = (raw ?? fallback).trim();
+  if (!v) return { error: 'Vault path is empty' };
+  if (v.includes('\0')) return { error: 'Vault path contains invalid characters' };
+  // Reject NUL and control chars; allow absolute or relative paths
+  // eslint-disable-next-line no-control-regex
+  if (/[\x00-\x1f]/.test(v)) return { error: 'Vault path contains invalid characters' };
+  return { path: v };
+}
+
 export function createServer(vault = DEFAULT_VAULT): http.Server {
   return http.createServer(async (req, res) => {
     try {
@@ -119,15 +144,28 @@ export function createServer(vault = DEFAULT_VAULT): http.Server {
         return send(res, 200, HTML, 'text/html; charset=utf-8');
       }
       if (url.pathname === '/api/report') {
-        const v = url.searchParams.get('vault') ?? vault;
-        const scan = await scanVault(v);
-        const diagnosis = diagnose(scan);
-        const fixes = proposeFixes(scan, diagnosis);
-        return send(res, 200, JSON.stringify(buildReport(scan, diagnosis, fixes)), 'application/json');
+        const raw = url.searchParams.get('vault');
+        const san = sanitizeVaultParam(raw, vault);
+        if (san.error) {
+          return send(res, 400, errorPage('Invalid vault', san.error, 400), 'text/html; charset=utf-8');
+        }
+        const v = san.path!;
+        try {
+          const scan = await scanVault(v);
+          const diagnosis = diagnose(scan);
+          const fixes = proposeFixes(scan, diagnosis);
+          return send(res, 200, JSON.stringify(buildReport(scan, diagnosis, fixes)), 'application/json');
+        } catch (err) {
+          const code = (err as NodeJS.ErrnoException)?.code;
+          if (code === 'ENOENT' || code === 'ENOTDIR') {
+            return send(res, 404, errorPage('Vault not found', `The vault "${v}" could not be found. Check the path and try again.`, 404), 'text/html; charset=utf-8');
+          }
+          throw err;
+        }
       }
-      return send(res, 404, 'Not found', 'text/plain');
+      return send(res, 404, errorPage('Not found', 'The requested page does not exist.', 404), 'text/html; charset=utf-8');
     } catch (err) {
-      return send(res, 500, String(err instanceof Error ? err.message : err), 'text/plain');
+      return send(res, 500, errorPage('Server error', String(err instanceof Error ? err.message : err), 500), 'text/html; charset=utf-8');
     }
   });
 }
