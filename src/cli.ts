@@ -2,6 +2,7 @@
 import { scanVault } from './core/scan.js';
 import { diagnose } from './core/diagnose.js';
 import { proposeFixes } from './core/fixes.js';
+import { applyFixes } from './core/apply.js';
 
 const USAGE = `LinkLedger — local-first link ledger
 
@@ -9,6 +10,7 @@ Usage:
   linkledger scan <vault>    Scan a vault and print a summary
   linkledger report <vault>  Print a full diagnosis report
   linkledger fix <vault>     Propose one-click fixes
+  linkledger apply <vault>   Apply fixes (dry-run by default; --apply to write)
 `;
 
 function fail(msg: string): never {
@@ -18,8 +20,11 @@ function fail(msg: string): never {
 
 async function main() {
   const [cmd, vault, ...rest] = process.argv.slice(2);
-  if (!cmd || !vault || rest.length > 0) fail('expected <command> <vault>');
-  if (!['scan', 'report', 'fix'].includes(cmd)) fail(`unknown command "${cmd}"`);
+  if (!cmd || !vault) fail('expected <command> <vault> [--apply]');
+  const applyFlag = rest.includes('--apply');
+  const extra = rest.filter((r) => r !== '--apply');
+  if (extra.length > 0) fail('expected <command> <vault> [--apply]');
+  if (!['scan', 'report', 'fix', 'apply'].includes(cmd)) fail(`unknown command "${cmd}"`);
 
   const scan = await scanVault(vault);
   const diagnosis = diagnose(scan);
@@ -45,6 +50,18 @@ async function main() {
     for (const f of diagnosis.files) {
       if (f.status === 'unlinked') console.log(`[UNLINKED] ${f.path}`);
     }
+    return;
+  }
+
+  if (cmd === 'apply') {
+    const fixes = proposeFixes(scan, diagnosis);
+    const result = await applyFixes(scan, fixes, { dryRun: !applyFlag });
+    console.log(applyFlag ? 'Applied fixes:' : 'Dry-run (no files changed; pass --apply to write):');
+    for (const a of result.applied) {
+      console.log(`\n[${a.fix.kind}] ${a.fix.description} — ${a.status}`);
+      if (a.diff) console.log(a.diff);
+    }
+    if (result.diff) console.log(`\n--- combined diff ---\n${result.diff}`);
     return;
   }
 
