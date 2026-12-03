@@ -36,4 +36,4 @@ Obsidian plugin later: keep src/core pure TypeScript with no DOM/Obsidian import
 - [x] 8. Add JSON report output; run npx tsx src/cli.ts report fixtures/vault --json
 - [x] 9. Add a local web UI served by a tiny Node server; run npm run dev and open the local URL
 - [x] 10. Add Obsidian plugin skeleton under plugin/ that imports only src/core; run npm run build:plugin
-- [ ] 11. Write README.md with install, run, test, CLI/web usage, and how to turn the core into an Obsidian plugin; run npm test
+- [x] 11. Write README.md with install, run, test, CLI/web usage, and how to turn the core into an Obsidian plugin; run npm test
