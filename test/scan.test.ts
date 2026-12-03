@@ -28,3 +28,20 @@ describe('scanVault', () => {
     expect(normalizeTarget('projects/alpha.md')).toBe('projects/alpha');
   });
 });
+
+describe('scanVault exclusions', () => {
+  it('excludes hidden and backup directories', async () => {
+    const fs = await import('node:fs/promises');
+    const os = await import('node:os');
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'll-scan-'));
+    await fs.mkdir(path.join(tmp, '.vaultproof-backup'), { recursive: true });
+    await fs.mkdir(path.join(tmp, 'backup-2024'), { recursive: true });
+    await fs.mkdir(path.join(tmp, 'notes'), { recursive: true });
+    await fs.writeFile(path.join(tmp, '.vaultproof-backup', 'old.md'), '# old');
+    await fs.writeFile(path.join(tmp, 'backup-2024', 'older.md'), '# older');
+    await fs.writeFile(path.join(tmp, 'notes', 'keep.md'), '# keep');
+    const result = await scanVault(tmp);
+    expect(result.files.map(f => f.path)).toEqual(['notes/keep.md']);
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+});
